@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Galeria Vértice</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --cream: #F7F5F0;
+  --warm-white: #FAFAF8;
+  --charcoal: #1C1C1A;
+  --mid: #6B6860;
+  --light: #B8B5AE;
+  --accent: #C4A882;
+  --border: rgba(28,28,26,0.1);
+  --success: #1D9E75;
+  --danger: #E24B4A;
+}
+
+html { scroll-behavior: smooth; }
+body { font-family: 'Outfit', sans-serif; background: var(--warm-white); color: var(--charcoal); font-weight: 300; overflow-x: hidden; }
+
+/* ===================== SITE PÚBLICO ===================== */
+#site { display: block; }
+#admin { display: none; }
+
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.5rem 4rem;
+  background: rgba(250,250,248,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 0.5px solid var(--border);
+}
+.nav-logo { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 400; letter-spacing: 0.15em; text-transform: uppercase; color: var(--charcoal); text-decoration: none; }
+.nav-links { display: flex; gap: 2.5rem; list-style: none; }
+.nav-links a { font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mid); text-decoration: none; transition: color 0.3s; }
+.nav-links a:hover { color: var(--charcoal); }
+.nav-cta { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--charcoal); text-decoration: none; border-bottom: 1px solid var(--accent); padding-bottom: 2px; }
+
+/* HERO */
+.hero { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; padding-top: 80px; }
+.hero-left { background: var(--cream); display: flex; flex-direction: column; justify-content: flex-end; padding: 5rem 4rem; }
+.hero-tag { font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); margin-bottom: 1.5rem; }
+.hero-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(3rem, 5vw, 4.5rem); font-weight: 300; line-height: 1.1; color: var(--charcoal); margin-bottom: 2rem; }
+.hero-title em { font-style: italic; color: var(--mid); }
+.hero-desc { font-size: 0.9rem; line-height: 1.8; color: var(--mid); max-width: 360px; margin-bottom: 3rem; }
+.hero-btns { display: flex; gap: 1rem; align-items: center; }
+.btn-primary { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--warm-white); background: var(--charcoal); padding: 1rem 2rem; text-decoration: none; transition: background 0.3s; display: inline-block; }
+.btn-primary:hover { background: var(--mid); }
+.btn-ghost { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mid); text-decoration: none; border-bottom: 1px solid var(--light); padding-bottom: 2px; }
+.hero-right { position: relative; overflow: hidden; background: var(--charcoal); display: flex; align-items: center; justify-content: center; }
+.hero-placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; height: 100%; background: linear-gradient(145deg, #2C2C2A 0%, #1C1C1A 60%, #3a3530 100%); }
+.hero-art-label { position: absolute; bottom: 2rem; left: 2rem; font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.3); }
+.hero-number { position: absolute; font-family: 'Cormorant Garamond', serif; font-size: 12rem; font-weight: 300; color: rgba(255,255,255,0.03); bottom: -2rem; right: -1rem; line-height: 1; user-select: none; }
+
+/* STRIP */
+.strip { background: var(--charcoal); padding: 1rem 4rem; display: flex; gap: 4rem; align-items: center; overflow: hidden; }
+.strip span { font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,255,255,0.35); white-space: nowrap; }
+.strip-dot { width: 3px; height: 3px; background: var(--accent); border-radius: 50%; flex-shrink: 0; }
+
+/* SECTIONS */
+section { padding: 7rem 4rem; }
+.section-label { font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); margin-bottom: 1rem; }
+.section-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(2rem, 3.5vw, 3rem); font-weight: 300; line-height: 1.2; color: var(--charcoal); margin-bottom: 3rem; }
+
+/* ARTISTAS */
+.artistas { background: var(--warm-white); }
+.artistas-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 4rem; }
+.artistas-header p { font-size: 0.88rem; color: var(--mid); line-height: 1.7; max-width: 380px; text-align: right; }
+.artistas-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+.artista-card { position: relative; aspect-ratio: 3/4; overflow: hidden; cursor: pointer; background: var(--cream); }
+.artista-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; }
+.artista-card:hover .artista-img { transform: scale(1.04); }
+.artista-info { position: absolute; bottom: 0; left: 0; right: 0; padding: 2rem 1.5rem; background: linear-gradient(to top, rgba(28,28,26,0.85) 0%, transparent 100%); color: white; }
+.artista-nome { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 400; margin-bottom: 0.25rem; }
+.artista-serie { font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(255,255,255,0.55); }
+.artista-placeholder { width: 100%; height: 100%; background: #2a2520; display: flex; align-items: center; justify-content: center; transition: transform 0.6s ease; }
+.artista-card:hover .artista-placeholder { transform: scale(1.04); }
+.empty-section { text-align: center; padding: 4rem; color: var(--light); font-size: 0.9rem; }
+
+/* OBRAS */
+.obras { background: var(--cream); }
+.obras-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+.obra-card { cursor: pointer; }
+.obra-img-wrap { aspect-ratio: 3/4; overflow: hidden; margin-bottom: 1rem; position: relative; background: #e8e4de; }
+.obra-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; display: block; }
+.obra-card:hover .obra-img { transform: scale(1.03); }
+.obra-overlay { position: absolute; inset: 0; background: rgba(28,28,26,0); display: flex; align-items: center; justify-content: center; transition: background 0.3s; }
+.obra-card:hover .obra-overlay { background: rgba(28,28,26,0.35); }
+.obra-btn { font-size: 0.68rem; letter-spacing: 0.15em; text-transform: uppercase; color: white; border: 1px solid rgba(255,255,255,0.7); padding: 0.7rem 1.4rem; opacity: 0; transform: translateY(8px); transition: all 0.3s; background: transparent; cursor: pointer; }
+.obra-card:hover .obra-btn { opacity: 1; transform: translateY(0); }
+.obra-titulo { font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; font-weight: 400; color: var(--charcoal); margin-bottom: 0.2rem; }
+.obra-meta { font-size: 0.72rem; color: var(--mid); margin-bottom: 0.5rem; }
+.obra-preco { font-size: 0.8rem; color: var(--charcoal); font-weight: 400; }
+.obra-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+
+/* SOBRE */
+.sobre { background: var(--charcoal); color: white; display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: center; }
+.sobre .section-title { color: white; }
+.sobre-texto { font-size: 0.92rem; line-height: 1.9; color: rgba(255,255,255,0.6); margin-bottom: 2rem; }
+.sobre-nums { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; border-top: 0.5px solid rgba(255,255,255,0.1); padding-top: 2rem; }
+.num-val { font-family: 'Cormorant Garamond', serif; font-size: 2.8rem; font-weight: 300; color: var(--accent); line-height: 1; margin-bottom: 0.3rem; }
+.num-label { font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.35); }
+.sobre-visual { aspect-ratio: 3/4; background: rgba(255,255,255,0.04); border: 0.5px solid rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center; }
+
+/* CONTATO */
+.contato { background: var(--warm-white); }
+.contato-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: start; }
+.contato-form { display: flex; flex-direction: column; gap: 1rem; }
+.input-group { display: flex; flex-direction: column; gap: 0.4rem; }
+.input-group label { font-size: 0.68rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--mid); }
+.input-group input, .input-group textarea, .input-group select { font-family: 'Outfit', sans-serif; font-size: 0.88rem; font-weight: 300; color: var(--charcoal); background: transparent; border: none; border-bottom: 0.5px solid var(--border); padding: 0.6rem 0; outline: none; transition: border-color 0.3s; resize: none; width: 100%; }
+.input-group input:focus, .input-group textarea:focus { border-color: var(--charcoal); }
+.btn-submit { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--warm-white); background: var(--charcoal); border: none; padding: 1.1rem 2.5rem; cursor: pointer; margin-top: 1rem; align-self: flex-start; transition: background 0.3s; font-family: 'Outfit', sans-serif; }
+.btn-submit:hover { background: var(--mid); }
+.contato-info-item { padding: 1.5rem 0; border-bottom: 0.5px solid var(--border); }
+.contato-info-item:first-child { border-top: 0.5px solid var(--border); }
+.contato-info-label { font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--light); margin-bottom: 0.4rem; }
+.contato-info-val { font-size: 0.92rem; color: var(--charcoal); }
+.social-links { display: flex; gap: 1.5rem; margin-top: 0.5rem; }
+.social-links a { font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mid); text-decoration: none; border-bottom: 1px solid transparent; transition: all 0.3s; }
+.social-links a:hover { color: var(--charcoal); border-color: var(--accent); }
+
+/* FOOTER */
+footer { background: var(--charcoal); color: rgba(255,255,255,0.3); padding: 2rem 4rem; display: flex; justify-content: space-between; align-items: center; }
+footer .logo { font-family: 'Cormorant Garamond', serif; font-size: 1rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,255,255,0.5); }
+footer p { font-size: 0.7rem; letter-spacing: 0.05em; }
+.admin-link { font-size: 0.62rem; color: rgba(255,255,255,0.15); text-decoration: none; letter-spacing: 0.1em; cursor: pointer; }
+.admin-link:hover { color: rgba(255,255,255,0.35); }
+
+/* ===================== ADMIN ===================== */
+#admin { min-height: 100vh; }
+.admin-wrap { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+
+/* LOGIN ADMIN */
+#admin-login { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: var(--cream); }
+.login-box { background: white; border: 0.5px solid var(--border); padding: 3rem; width: 360px; text-align: center; }
+.login-logo { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; font-weight: 400; letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 0.3rem; }
+.login-sub { font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--light); margin-bottom: 2.5rem; }
+.login-box input { width: 100%; border: none; border-bottom: 0.5px solid var(--border); padding: 0.7rem 0; font-family: 'Outfit', sans-serif; font-size: 0.88rem; font-weight: 300; color: var(--charcoal); background: transparent; outline: none; margin-bottom: 1.2rem; display: block; }
+.btn-login { width: 100%; background: var(--charcoal); color: white; border: none; padding: 0.9rem; font-family: 'Outfit', sans-serif; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; }
+.login-error { font-size: 0.78rem; color: var(--danger); margin-top: 0.8rem; display: none; }
+
+/* SIDEBAR */
+.sidebar { background: var(--charcoal); display: flex; flex-direction: column; }
+.sidebar-logo { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255,255,255,0.7); padding: 2rem 1.5rem; border-bottom: 0.5px solid rgba(255,255,255,0.08); }
+.sidebar-logo span { display: block; font-size: 0.6rem; letter-spacing: 0.15em; color: rgba(255,255,255,0.3); font-family: 'Outfit', sans-serif; margin-top: 0.2rem; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 0.75rem 1.5rem; font-size: 0.78rem; letter-spacing: 0.08em; color: rgba(255,255,255,0.45); cursor: pointer; transition: all 0.2s; border-left: 2px solid transparent; }
+.nav-item:hover { color: rgba(255,255,255,0.8); background: rgba(255,255,255,0.04); }
+.nav-item.active { color: white; border-left-color: var(--accent); background: rgba(255,255,255,0.06); }
+.sidebar-bottom { margin-top: auto; padding: 1.5rem; border-top: 0.5px solid rgba(255,255,255,0.08); display: flex; flex-direction: column; gap: 0.6rem; }
+.btn-site { width: 100%; background: transparent; border: 0.5px solid rgba(255,255,255,0.15); color: rgba(255,255,255,0.4); padding: 0.6rem; font-family: 'Outfit', sans-serif; font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; transition: all 0.2s; }
+.btn-site:hover { border-color: var(--accent); color: var(--accent); }
+.btn-logout { width: 100%; background: transparent; border: 0.5px solid rgba(255,255,255,0.15); color: rgba(255,255,255,0.4); padding: 0.6rem; font-family: 'Outfit', sans-serif; font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; transition: all 0.2s; }
+.btn-logout:hover { border-color: rgba(255,255,255,0.3); color: rgba(255,255,255,0.7); }
+
+/* MAIN ADMIN */
+.admin-main { padding: 2.5rem; background: var(--warm); overflow-y: auto; }
+.admin-page { display: none; }
+.admin-page.active { display: block; }
+.page-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 0.5px solid var(--border); }
+.page-title { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; font-weight: 400; }
+.page-sub { font-size: 0.78rem; color: var(--mid); margin-top: 0.3rem; }
+.btn-add { background: var(--charcoal); color: white; border: none; padding: 0.7rem 1.4rem; font-family: 'Outfit', sans-serif; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: background 0.2s; }
+.btn-add:hover { background: var(--mid); }
+
+/* STATS */
+.stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 2rem; }
+.stat-card { background: var(--cream); padding: 1.2rem; border-radius: 8px; }
+.stat-val { font-family: 'Cormorant Garamond', serif; font-size: 2.2rem; font-weight: 400; color: var(--charcoal); line-height: 1; }
+.stat-label { font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mid); margin-top: 0.4rem; }
+
+/* TABLES */
+.table-wrap { background: white; border: 0.5px solid var(--border); border-radius: 8px; overflow: hidden; }
+table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+th { font-size: 0.65rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--light); font-weight: 400; padding: 0.9rem 1rem; text-align: left; border-bottom: 0.5px solid var(--border); background: var(--cream); }
+td { padding: 0.85rem 1rem; border-bottom: 0.5px solid var(--border); color: var(--charcoal); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--cream); }
+.badge { font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 10px; border-radius: 20px; }
+.badge-active { background: #E1F5EE; color: #0F6E56; }
+.badge-draft { background: #F1EFE8; color: #5F5E5A; }
+.badge-sold { background: #FCEBEB; color: #A32D2D; }
+.badge-reserved { background: #FAEEDA; color: #854F0B; }
+.action-btns { display: flex; gap: 8px; }
+.btn-sm { background: transparent; border: 0.5px solid var(--border); color: var(--mid); padding: 4px 10px; font-family: 'Outfit', sans-serif; font-size: 0.68rem; letter-spacing: 0.08em; cursor: pointer; border-radius: 4px; transition: all 0.2s; }
+.btn-sm:hover { border-color: var(--charcoal); color: var(--charcoal); }
+.btn-sm.danger:hover { border-color: var(--danger); color: var(--danger); }
+.empty-state { text-align: center; padding: 3rem; color: var(--light); font-size: 0.82rem; }
+
+/* MODAL */
+.modal-bg { display: none; position: fixed; inset: 0; background: rgba(28,28,26,0.6); z-index: 200; align-items: flex-start; justify-content: center; padding: 3rem 1rem; overflow-y: auto; }
+.modal-bg.open { display: flex; }
+.modal { background: white; border: 0.5px solid var(--border); width: 100%; max-width: 540px; padding: 2rem; position: relative; }
+.modal-title { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 400; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 0.5px solid var(--border); }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.form-group { display: flex; flex-direction: column; gap: 0.35rem; }
+.form-group.span2 { grid-column: 1 / -1; }
+.form-group label { font-size: 0.65rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--mid); }
+.form-group input, .form-group select, .form-group textarea { font-family: 'Outfit', sans-serif; font-size: 0.85rem; font-weight: 300; color: var(--charcoal); background: transparent; border: none; border-bottom: 0.5px solid var(--border); padding: 0.5rem 0; outline: none; transition: border-color 0.2s; width: 100%; }
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--charcoal); }
+.form-group textarea { resize: none; }
+.modal-footer { display: flex; justify-content: flex-end; gap: 0.8rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 0.5px solid var(--border); }
+.btn-cancel { background: transparent; border: 0.5px solid var(--border); color: var(--mid); padding: 0.65rem 1.4rem; font-family: 'Outfit', sans-serif; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; }
+.btn-save { background: var(--charcoal); color: white; border: none; padding: 0.65rem 1.4rem; font-family: 'Outfit', sans-serif; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; }
+.upload-area { border: 0.5px dashed var(--light); padding: 1.2rem; text-align: center; cursor: pointer; transition: border-color 0.2s; border-radius: 4px; }
+.upload-area:hover { border-color: var(--charcoal); }
+.upload-label { font-size: 0.78rem; color: var(--mid); margin-top: 0.3rem; }
+.preview-img { width: 100%; max-height: 160px; object-fit: contain; margin-top: 0.5rem; border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<!-- ===================== SITE PÚBLICO ===================== -->
+<div id="site">
+
+<nav>
+  <a href="#" class="nav-logo">Vértice</a>
+  <ul class="nav-links">
+    <li><a href="#artistas">Artistas</a></li>
+    <li><a href="#obras">Obras</a></li>
+    <li><a href="#sobre">Galeria</a></li>
+    <li><a href="#contato">Contato</a></li>
+  </ul>
+  <a href="#obras" class="nav-cta">Ver Acervo</a>
+</nav>
+
+<div class="hero">
+  <div class="hero-left">
+    <p class="hero-tag">Galeria de Arte Contemporânea</p>
+    <h1 class="hero-title">Arte que<br><em>transforma</em><br>espaços</h1>
+    <p class="hero-desc">Representamos artistas de potência singular, curadoria comprometida com obra autêntica e colecionadores que enxergam além do convencional.</p>
+    <div class="hero-btns">
+      <a href="#obras" class="btn-primary">Explorar Acervo</a>
+      <a href="#artistas" class="btn-ghost">Conhecer Artistas →</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-placeholder" id="hero-img-wrap">
+      <svg width="120" height="120" viewBox="0 0 120 120" fill="none">
+        <rect x="10" y="10" width="45" height="55" stroke="white" stroke-width="0.8" opacity="0.15"/>
+        <rect x="65" y="30" width="45" height="55" stroke="white" stroke-width="0.8" opacity="0.15"/>
+        <rect x="30" y="75" width="60" height="35" stroke="white" stroke-width="0.8" opacity="0.15"/>
+        <circle cx="60" cy="50" r="18" stroke="white" stroke-width="0.8" opacity="0.15"/>
+      </svg>
+    </div>
+    <div class="hero-art-label" id="hero-label">Obra em destaque</div>
+    <div class="hero-number">01</div>
+  </div>
+</div>
+
+<div class="strip">
+  <span>Arte Original</span><div class="strip-dot"></div>
+  <span>Artistas Selecionados</span><div class="strip-dot"></div>
+  <span>Curadoria Independente</span><div class="strip-dot"></div>
+  <span>Ativos Alternativos</span><div class="strip-dot"></div>
+  <span>100% Online</span><div class="strip-dot"></div>
+  <span>São Paulo · Brasil</span>
+</div>
+
+<section class="artistas" id="artistas">
+  <div class="artistas-header">
+    <div>
+      <p class="section-label">Representados</p>
+      <h2 class="section-title">Artistas<br>em destaque</h2>
+    </div>
+    <p>Cada artista é escolhido pela<br>singularidade da sua linguagem<br>e pelo potencial da sua obra.</p>
+  </div>
+  <div class="artistas-grid" id="artistas-grid">
+    <div class="empty-section">Artistas em breve.</div>
+  </div>
+</section>
+
+<section class="obras" id="obras">
+  <p class="section-label">Acervo</p>
+  <h2 class="section-title">Obras disponíveis</h2>
+  <div class="obras-grid" id="obras-grid">
+    <div class="empty-section" style="grid-column:1/-1">Obras em breve.</div>
+  </div>
+</section>
+
+<section class="sobre" id="sobre">
+  <div>
+    <p class="section-label">A Galeria</p>
+    <h2 class="section-title">Curadoria com<br>propósito</h2>
+    <p class="sobre-texto">A Vértice nasceu do olhar para artistas com potência real — aqueles cuja obra vai além da estética e carrega uma linguagem própria, com trajetória e valor que perdurem.</p>
+    <p class="sobre-texto">Trabalhamos com colecionadores que buscam mais do que decoração: arte como patrimônio, como investimento, como história. Tudo de forma totalmente digital, sem barreiras geográficas.</p>
+    <div class="sobre-nums">
+      <div><div class="num-val" id="num-obras">0</div><div class="num-label">Obras no acervo</div></div>
+      <div><div class="num-val" id="num-artistas">0</div><div class="num-label">Artistas representados</div></div>
+      <div><div class="num-val">100%</div><div class="num-label">Obras originais</div></div>
+      <div><div class="num-val">SP</div><div class="num-label">São Paulo · Brasil</div></div>
+    </div>
+  </div>
+  <div class="sobre-visual">
+    <svg width="200" height="260" viewBox="0 0 200 260" fill="none" opacity="0.1">
+      <rect x="10" y="10" width="180" height="240" stroke="white" stroke-width="0.8"/>
+      <rect x="30" y="30" width="140" height="200" stroke="white" stroke-width="0.5"/>
+      <line x1="10" y1="10" x2="190" y2="250" stroke="white" stroke-width="0.4"/>
+      <line x1="190" y1="10" x2="10" y2="250" stroke="white" stroke-width="0.4"/>
+      <circle cx="100" cy="130" r="40" stroke="white" stroke-width="0.6"/>
+    </svg>
+  </div>
+</section>
+
+<section class="contato" id="contato">
+  <p class="section-label">Fale Conosco</p>
+  <h2 class="section-title">Adquira uma obra<br>ou conheça o acervo</h2>
+  <div class="contato-inner">
+    <div class="contato-form">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <div class="input-group"><label>Nome</label><input type="text" placeholder="Seu nome"></div>
+        <div class="input-group"><label>E-mail</label><input type="email" placeholder="seu@email.com"></div>
+      </div>
+      <div class="input-group">
+        <label>Interesse</label>
+        <select>
+          <option value="">Selecione</option>
+          <option>Adquirir uma obra</option>
+          <option>Conhecer um artista</option>
+          <option>Investimento em arte</option>
+          <option>Outro</option>
+        </select>
+      </div>
+      <div class="input-group"><label>Mensagem</label><textarea rows="4" placeholder="Conte um pouco sobre o que procura..."></textarea></div>
+      <button class="btn-submit">Enviar mensagem</button>
+    </div>
+    <div>
+      <div class="contato-info-item">
+        <div class="contato-info-label">Atendimento</div>
+        <div class="contato-info-val">100% Online · Seg–Sex, 10h–19h</div>
+      </div>
+      <div class="contato-info-item">
+        <div class="contato-info-label">Redes sociais</div>
+        <div class="social-links">
+          <a href="#">Instagram</a>
+          <a href="#">WhatsApp</a>
+          <a href="#">LinkedIn</a>
+        </div>
+      </div>
+      <div class="contato-info-item">
+        <div class="contato-info-label">Acervo online</div>
+        <div class="contato-info-val" style="font-size:0.82rem;color:var(--mid);line-height:1.7;margin-top:0.3rem">Todas as obras disponíveis também pelo Instagram. Envie mensagem para iniciar o processo de aquisição.</div>
+      </div>
+      <div class="contato-info-item">
+        <div class="contato-info-label">Entrega</div>
+        <div class="contato-info-val" style="font-size:0.82rem;color:var(--mid);line-height:1.7;margin-top:0.3rem">Obras embaladas com cuidado e enviadas para todo o Brasil com rastreamento.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span class="logo">Vértice</span>
+  <p>© 2025 Galeria Vértice · São Paulo</p>
+  <span class="admin-link" onclick="showAdmin()">admin</span>
+</footer>
+
+</div><!-- /site -->
+
+
+<!-- ===================== ADMIN ===================== -->
+<div id="admin">
+
+  <div id="admin-login">
+    <div class="login-box">
+      <div class="login-logo">Vértice</div>
+      <div class="login-sub">Painel Administrativo</div>
+      <input type="text" id="login-user" placeholder="Usuário">
+      <input type="password" id="login-pass" placeholder="Senha" onkeydown="if(event.key==='Enter')doLogin()">
+      <button class="btn-login" onclick="doLogin()">Entrar</button>
+      <div class="login-error" id="login-error">Usuário ou senha incorretos</div>
+    </div>
+  </div>
+
+  <div id="admin-panel" class="admin-wrap" style="display:none">
+    <div class="sidebar">
+      <div class="sidebar-logo">Vértice <span>Painel Admin</span></div>
+      <div style="margin-top:1.5rem">
+        <div class="nav-item active" onclick="showAdminPage('dashboard',this)">&#9632; Dashboard</div>
+        <div class="nav-item" onclick="showAdminPage('artistas',this)">&#9632; Artistas</div>
+        <div class="nav-item" onclick="showAdminPage('obras',this)">&#9632; Obras</div>
+      </div>
+      <div class="sidebar-bottom">
+        <button class="btn-site" onclick="goToSite()">&#8592; Ver site</button>
+        <button class="btn-logout" onclick="doLogout()">Sair</button>
+      </div>
+    </div>
+
+    <div class="admin-main">
+
+      <!-- DASHBOARD -->
+      <div class="admin-page active" id="page-dashboard">
+        <div class="page-header">
+          <div><div class="page-title">Dashboard</div><div class="page-sub">Visão geral da galeria</div></div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-val" id="s-artistas">0</div><div class="stat-label">Artistas</div></div>
+          <div class="stat-card"><div class="stat-val" id="s-obras">0</div><div class="stat-label">Obras no acervo</div></div>
+          <div class="stat-card"><div class="stat-val" id="s-disp">0</div><div class="stat-label">Disponíveis para venda</div></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Obra</th><th>Artista</th><th>Preço</th><th>Status</th></tr></thead>
+            <tbody id="dash-table"><tr><td colspan="4" style="text-align:center;padding:2rem;color:var(--light)">Nenhuma obra cadastrada ainda</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ARTISTAS -->
+      <div class="admin-page" id="page-artistas">
+        <div class="page-header">
+          <div><div class="page-title">Artistas</div><div class="page-sub">Gerencie os artistas representados</div></div>
+          <button class="btn-add" onclick="openArtista()">+ Novo artista</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Nome</th><th>Série</th><th>Obras</th><th>Status</th><th>Ações</th></tr></thead>
+            <tbody id="artistas-admin-table"><tr><td colspan="5"><div class="empty-state">Nenhum artista cadastrado. Clique em "Novo artista" para começar.</div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- OBRAS -->
+      <div class="admin-page" id="page-obras">
+        <div class="page-header">
+          <div><div class="page-title">Obras</div><div class="page-sub">Catálogo completo do acervo</div></div>
+          <button class="btn-add" onclick="openObra()">+ Nova obra</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Título</th><th>Artista</th><th>Técnica</th><th>Dimensões</th><th>Ano</th><th>Preço</th><th>Status</th><th>Ações</th></tr></thead>
+            <tbody id="obras-admin-table"><tr><td colspan="8"><div class="empty-state">Nenhuma obra cadastrada. Clique em "Nova obra" para começar.</div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div><!-- /admin -->
+
+<!-- MODAL ARTISTA -->
+<div class="modal-bg" id="modal-artista">
+  <div class="modal">
+    <div class="modal-title" id="ma-title">Novo artista</div>
+    <div class="form-grid">
+      <div class="form-group span2"><label>Nome completo</label><input type="text" id="a-nome" placeholder="Ex: Ana Luz"></div>
+      <div class="form-group"><label>Série principal</label><input type="text" id="a-serie" placeholder="Ex: Fragmentos"></div>
+      <div class="form-group"><label>Status</label><select id="a-status"><option value="Ativo">Ativo</option><option value="Rascunho">Rascunho</option></select></div>
+      <div class="form-group span2"><label>Bio / Apresentação</label><textarea id="a-bio" rows="3" placeholder="Breve apresentação do artista..."></textarea></div>
+      <div class="form-group span2">
+        <label>Foto do artista</label>
+        <div class="upload-area" onclick="document.getElementById('a-foto').click()">
+          <div class="upload-label" id="a-foto-label">Clique para selecionar a foto</div>
+          <input type="file" id="a-foto" accept="image/*" style="display:none" onchange="previewImg(this,'a-foto-label','a-preview')">
+        </div>
+        <img id="a-preview" class="preview-img" style="display:none">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('modal-artista')">Cancelar</button>
+      <button class="btn-save" onclick="saveArtista()">Salvar artista</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL OBRA -->
+<div class="modal-bg" id="modal-obra">
+  <div class="modal">
+    <div class="modal-title" id="mo-title">Nova obra</div>
+    <div class="form-grid">
+      <div class="form-group span2"><label>Título da obra</label><input type="text" id="o-titulo" placeholder="Ex: Fragmento I"></div>
+      <div class="form-group"><label>Artista</label><select id="o-artista"><option value="">Selecione</option></select></div>
+      <div class="form-group"><label>Série</label><input type="text" id="o-serie" placeholder="Ex: Fragmentos"></div>
+      <div class="form-group"><label>Técnica</label><input type="text" id="o-tecnica" placeholder="Ex: Óleo sobre tela"></div>
+      <div class="form-group"><label>Dimensões</label><input type="text" id="o-dim" placeholder="Ex: 80×100 cm"></div>
+      <div class="form-group"><label>Ano</label><input type="text" id="o-ano" placeholder="Ex: 2024"></div>
+      <div class="form-group"><label>Preço (R$)</label><input type="text" id="o-preco" placeholder="Ex: 4.800"></div>
+      <div class="form-group"><label>Status</label>
+        <select id="o-status">
+          <option value="Disponível">Disponível</option>
+          <option value="Reservada">Reservada</option>
+          <option value="Vendida">Vendida</option>
+          <option value="Rascunho">Rascunho</option>
+        </select>
+      </div>
+      <div class="form-group span2"><label>Descrição</label><textarea id="o-desc" rows="2" placeholder="Contexto, intenção, série..."></textarea></div>
+      <div class="form-group span2">
+        <label>Foto da obra</label>
+        <div class="upload-area" onclick="document.getElementById('o-foto').click()">
+          <div class="upload-label" id="o-foto-label">Clique para selecionar a foto</div>
+          <input type="file" id="o-foto" accept="image/*" style="display:none" onchange="previewImg(this,'o-foto-label','o-preview')">
+        </div>
+        <img id="o-preview" class="preview-img" style="display:none">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('modal-obra')">Cancelar</button>
+      <button class="btn-save" onclick="saveObra()">Salvar obra</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const ADMIN_USER = 'admin';
+const ADMIN_PASS = 'vertice2025';
+
+let artistas = JSON.parse(localStorage.getItem('vt_artistas') || '[]');
+let obras = JSON.parse(localStorage.getItem('vt_obras') || '[]');
+let editA = null, editO = null;
+
+function save() {
+  localStorage.setItem('vt_artistas', JSON.stringify(artistas));
+  localStorage.setItem('vt_obras', JSON.stringify(obras));
+  renderSite();
+}
+
+// ---- NAV ----
+function showAdmin() {
+  document.getElementById('site').style.display = 'none';
+  document.getElementById('admin').style.display = 'block';
+}
+function goToSite() {
+  document.getElementById('admin').style.display = 'none';
+  document.getElementById('site').style.display = 'block';
+}
+function doLogin() {
+  const u = document.getElementById('login-user').value.trim();
+  const p = document.getElementById('login-pass').value;
+  if (u === ADMIN_USER && p === ADMIN_PASS) {
+    document.getElementById('admin-login').style.display = 'none';
+    document.getElementById('admin-panel').style.display = 'grid';
+    updateDash();
+  } else {
+    document.getElementById('login-error').style.display = 'block';
+  }
+}
+function doLogout() {
+  document.getElementById('admin-panel').style.display = 'none';
+  document.getElementById('admin-login').style.display = 'flex';
+  document.getElementById('login-pass').value = '';
+}
+function showAdminPage(name, el) {
+  document.querySelectorAll('.admin-page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  el.classList.add('active');
+  if (name === 'dashboard') updateDash();
+}
+
+// ---- MODAL ----
+function openArtista(i) {
+  editA = (i !== undefined) ? i : null;
+  const a = editA !== null ? artistas[editA] : {};
+  document.getElementById('ma-title').textContent = editA !== null ? 'Editar artista' : 'Novo artista';
+  document.getElementById('a-nome').value = a.nome || '';
+  document.getElementById('a-serie').value = a.serie || '';
+  document.getElementById('a-bio').value = a.bio || '';
+  document.getElementById('a-status').value = a.status || 'Ativo';
+  document.getElementById('a-foto-label').textContent = 'Clique para selecionar a foto';
+  const prev = document.getElementById('a-preview');
+  if (a.foto) { prev.src = a.foto; prev.style.display = 'block'; } else { prev.style.display = 'none'; }
+  document.getElementById('modal-artista').classList.add('open');
+}
+function openObra(i) {
+  editO = (i !== undefined) ? i : null;
+  const o = editO !== null ? obras[editO] : {};
+  document.getElementById('mo-title').textContent = editO !== null ? 'Editar obra' : 'Nova obra';
+  document.getElementById('o-titulo').value = o.titulo || '';
+  document.getElementById('o-serie').value = o.serie || '';
+  document.getElementById('o-tecnica').value = o.tecnica || '';
+  document.getElementById('o-dim').value = o.dimensoes || '';
+  document.getElementById('o-ano').value = o.ano || '';
+  document.getElementById('o-preco').value = o.preco || '';
+  document.getElementById('o-status').value = o.status || 'Disponível';
+  document.getElementById('o-desc').value = o.desc || '';
+  const sel = document.getElementById('o-artista');
+  sel.innerHTML = '<option value="">Selecione</option>';
+  artistas.forEach(a => {
+    const opt = document.createElement('option');
+    opt.value = a.nome; opt.textContent = a.nome;
+    if (a.nome === o.artista) opt.selected = true;
+    sel.appendChild(opt);
+  });
+  document.getElementById('o-foto-label').textContent = 'Clique para selecionar a foto';
+  const prev = document.getElementById('o-preview');
+  if (o.foto) { prev.src = o.foto; prev.style.display = 'block'; } else { prev.style.display = 'none'; }
+  document.getElementById('modal-obra').classList.add('open');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function previewImg(input, labelId, previewId) {
+  if (!input.files || !input.files[0]) return;
+  document.getElementById(labelId).textContent = input.files[0].name;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = document.getElementById(previewId);
+    img.src = e.target.result; img.style.display = 'block';
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+
+// ---- SAVE ----
+function saveArtista() {
+  const nome = document.getElementById('a-nome').value.trim();
+  if (!nome) { alert('Insira o nome do artista'); return; }
+  const fotoInput = document.getElementById('a-foto');
+  const existing = editA !== null ? artistas[editA] : {};
+
+  function persist(foto) {
+    const a = { nome, serie: document.getElementById('a-serie').value.trim(), bio: document.getElementById('a-bio').value.trim(), status: document.getElementById('a-status').value, foto: foto || existing.foto || '' };
+    if (editA !== null) artistas[editA] = a; else artistas.push(a);
+    save(); renderArtistasTable(); closeModal('modal-artista');
+  }
+
+  if (fotoInput.files && fotoInput.files[0]) {
+    const r = new FileReader();
+    r.onload = e => persist(e.target.result);
+    r.readAsDataURL(fotoInput.files[0]);
+  } else persist('');
+}
+
+function saveObra() {
+  const titulo = document.getElementById('o-titulo').value.trim();
+  const artista = document.getElementById('o-artista').value;
+  if (!titulo || !artista) { alert('Preencha título e artista'); return; }
+  const fotoInput = document.getElementById('o-foto');
+  const existing = editO !== null ? obras[editO] : {};
+
+  function persist(foto) {
+    const o = { titulo, artista, serie: document.getElementById('o-serie').value.trim(), tecnica: document.getElementById('o-tecnica').value.trim(), dimensoes: document.getElementById('o-dim').value.trim(), ano: document.getElementById('o-ano').value.trim(), preco: document.getElementById('o-preco').value.trim(), status: document.getElementById('o-status').value, desc: document.getElementById('o-desc').value.trim(), foto: foto || existing.foto || '' };
+    if (editO !== null) obras[editO] = o; else obras.push(o);
+    save(); renderObrasTable(); closeModal('modal-obra');
+  }
+
+  if (fotoInput.files && fotoInput.files[0]) {
+    const r = new FileReader();
+    r.onload = e => persist(e.target.result);
+    r.readAsDataURL(fotoInput.files[0]);
+  } else persist('');
+}
+
+function deleteArtista(i) { if (confirm('Remover artista?')) { artistas.splice(i, 1); save(); renderArtistasTable(); } }
+function deleteObra(i) { if (confirm('Remover obra?')) { obras.splice(i, 1); save(); renderObrasTable(); } }
+
+// ---- BADGE ----
+function badge(s) {
+  const map = { 'Ativo': 'active', 'Disponível': 'active', 'Vendida': 'sold', 'Reservada': 'reserved', 'Rascunho': 'draft' };
+  return `<span class="badge badge-${map[s]||'draft'}">${s}</span>`;
+}
+
+// ---- RENDER ADMIN TABLES ----
+function renderArtistasTable() {
+  const tb = document.getElementById('artistas-admin-table');
+  if (!artistas.length) { tb.innerHTML = '<tr><td colspan="5"><div class="empty-state">Nenhum artista. Clique em "Novo artista".</div></td></tr>'; return; }
+  tb.innerHTML = artistas.map((a, i) => `<tr><td style="font-weight:400">${a.nome}</td><td style="color:var(--mid)">${a.serie || '—'}</td><td>${obras.filter(o => o.artista === a.nome).length}</td><td>${badge(a.status)}</td><td><div class="action-btns"><button class="btn-sm" onclick="openArtista(${i})">Editar</button><button class="btn-sm danger" onclick="deleteArtista(${i})">&#10005;</button></div></td></tr>`).join('');
+}
+
+function renderObrasTable() {
+  const tb = document.getElementById('obras-admin-table');
+  if (!obras.length) { tb.innerHTML = '<tr><td colspan="8"><div class="empty-state">Nenhuma obra. Clique em "Nova obra".</div></td></tr>'; return; }
+  tb.innerHTML = obras.map((o, i) => `<tr><td style="font-weight:400">${o.titulo}</td><td style="color:var(--mid)">${o.artista}</td><td style="color:var(--mid)">${o.tecnica || '—'}</td><td style="color:var(--mid)">${o.dimensoes || '—'}</td><td style="color:var(--mid)">${o.ano || '—'}</td><td>R$ ${o.preco || '—'}</td><td>${badge(o.status)}</td><td><div class="action-btns"><button class="btn-sm" onclick="openObra(${i})">Editar</button><button class="btn-sm danger" onclick="deleteObra(${i})">&#10005;</button></div></td></tr>`).join('');
+}
+
+function updateDash() {
+  document.getElementById('s-artistas').textContent = artistas.length;
+  document.getElementById('s-obras').textContent = obras.length;
+  document.getElementById('s-disp').textContent = obras.filter(o => o.status === 'Disponível').length;
+  const tb = document.getElementById('dash-table');
+  if (!obras.length) { tb.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:2rem;color:var(--light)">Nenhuma obra cadastrada ainda</td></tr>'; return; }
+  tb.innerHTML = obras.slice(0, 6).map(o => `<tr><td style="font-weight:400">${o.titulo}</td><td style="color:var(--mid)">${o.artista}</td><td>R$ ${o.preco || '—'}</td><td>${badge(o.status)}</td></tr>`).join('');
+  renderArtistasTable();
+  renderObrasTable();
+}
+
+// ---- RENDER SITE PÚBLICO ----
+function renderSite() {
+  document.getElementById('num-artistas').textContent = artistas.filter(a => a.status === 'Ativo').length;
+  document.getElementById('num-obras').textContent = obras.length;
+
+  // Artistas
+  const ag = document.getElementById('artistas-grid');
+  const ativos = artistas.filter(a => a.status === 'Ativo');
+  if (!ativos.length) { ag.innerHTML = '<div class="empty-section">Artistas em breve.</div>'; }
+  else {
+    ag.innerHTML = ativos.map(a => `
+      <div class="artista-card">
+        ${a.foto ? `<img class="artista-img" src="${a.foto}" alt="${a.nome}">` : `<div class="artista-placeholder"><svg width="60" height="60" viewBox="0 0 60 60" fill="none"><rect x="5" y="5" width="50" height="50" stroke="white" stroke-width="0.6" opacity="0.15"/><circle cx="30" cy="30" r="15" stroke="white" stroke-width="0.6" opacity="0.15"/></svg></div>`}
+        <div class="artista-info">
+          <div class="artista-nome">${a.nome}</div>
+          <div class="artista-serie">${a.serie ? 'Série ' + a.serie : ''} · ${obras.filter(o => o.artista === a.nome).length} obras</div>
+        </div>
+      </div>`).join('');
+  }
+
+  // Obras
+  const og = document.getElementById('obras-grid');
+  const disponiveis = obras.filter(o => o.status === 'Disponível');
+  if (!disponiveis.length) { og.innerHTML = '<div class="empty-section" style="grid-column:1/-1">Obras em breve.</div>'; }
+  else {
+    og.innerHTML = disponiveis.map(o => `
+      <div class="obra-card">
+        <div class="obra-img-wrap">
+          ${o.foto ? `<img class="obra-img" src="${o.foto}" alt="${o.titulo}">` : `<div class="obra-placeholder"><svg width="60" height="80" viewBox="0 0 60 80" fill="none"><rect x="5" y="5" width="50" height="70" stroke="#a8977a" stroke-width="0.6" opacity="0.4"/></svg></div>`}
+          <div class="obra-overlay"><button class="obra-btn">Ver obra</button></div>
+        </div>
+        <div class="obra-titulo">${o.titulo}</div>
+        <div class="obra-meta">${o.artista}${o.tecnica ? ' · ' + o.tecnica : ''}${o.dimensoes ? ' · ' + o.dimensoes : ''}${o.ano ? ' · ' + o.ano : ''}</div>
+        <div class="obra-preco">R$ ${o.preco || '—'}</div>
+      </div>`).join('');
+  }
+}
+
+// Init
+renderSite();
+updateDash();
+</script>
+</body>
+</html>
